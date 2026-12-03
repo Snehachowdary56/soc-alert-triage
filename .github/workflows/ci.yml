@@ -11,3 +11,21 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
       - run: bash scripts/run_triage.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: One-command run in PowerShell
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts\run_triage.ps1
+          if (-not (Test-Path output\tickets.csv)) { throw "tickets.csv was not created" }
+          $t = Import-Csv output\tickets.csv
+          if ($t.Count -ne 10) { throw "expected 10 tickets, got $($t.Count)" }
+          "OK: $($t.Count) tickets"
